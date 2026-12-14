@@ -5,3 +5,5 @@ db.json
 node_modules/
 public/
 .deploy*/
+# 本仓库统一使用 yarn（以 yarn.lock 为准），避免误提交 npm 锁文件造成双锁文件冲突
+package-lock.json
