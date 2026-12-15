@@ -1,0 +1,38 @@
+<%
+  var cats = [];
+  try {
+    cats = site.categories.toArray().sort(function (a, b) { return b.posts.length - a.posts.length; });
+  } catch (e) { cats = []; }
+  var totalPosts = site.posts.length;
+  var totalCats = cats.length;
+%>
+<div class="cat-page">
+    <header class="cat-page__head">
+        <h2>Index</h2>
+        <h1><%= page.title || '文章分类' %></h1>
+        <p class="cat-page__meta">共 <%= totalCats %> 个分类 · <%= totalPosts %> 篇文章</p>
+    </header>
+
+    <% if (!cats.length){ %>
+        <p class="cat-page__meta" style="margin-top:28px">还没有为文章设置分类。</p>
+    <% } else { %>
+    <div class="cat-grid">
+        <% cats.forEach(function (cat) { %>
+        <article class="cat-card">
+            <div class="cat-card__top">
+                <h3><a href="<%- url_for(cat.path) %>"><%= cat.name %></a></h3>
+                <span class="cat-card__count"><%= cat.posts.length %> posts</span>
+            </div>
+            <ul class="cat-card__list">
+                <% cat.posts.sort('-date').limit(6).each(function (post) { %>
+                <li>
+                    <a href="<%- url_for(post.path) %>"><%= post.title %></a>
+                    <time><%= date(post.date, 'YYYY-MM-DD') %></time>
+                </li>
+                <% }); %>
+            </ul>
+        </article>
+        <% }); %>
+    </div>
+    <% } %>
+</div>

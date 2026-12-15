@@ -3,11 +3,30 @@
     <% if (post.link || post.title){ %>
       <header class="article-header">
   <%- partial('post/title', {class_name: 'article-title'}) %>
+  <% if (!index && post.categories && post.categories.length){ %>
+  <div class="article-header__cats">
+    <% post.categories.forEach(function (cat) { %>
+    <a href="<%- url_for(cat.path) %>"><%= cat.name %></a>
+    <% }); %>
+  </div>
+  <% } %>
   <% if (!post.noDate){ %>
   <%- partial('post/date', {class_name: 'archive-article-date', date_format: null}) %>
   <% } %>
   <% if(theme.word_count && theme.word_count.enable && !post.no_word_count){%>
     <%- partial('post/word') %>
+  <% } %>
+  <% if (!index){ %>
+  <button class="btn-readmode" type="button" data-read-toggle aria-pressed="false" title="全屏阅读，按 Esc 退出">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+      <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+      <path d="M8 21H5a2 2 0 0 1-2-2v-3"></path>
+      <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+    </svg>
+    <span class="btn-readmode__text">全屏阅读</span>
+  </button>
+  <div class="read-progress" aria-hidden="true"><span></span></div>
   <% } %>
   </header>
   <% } %>

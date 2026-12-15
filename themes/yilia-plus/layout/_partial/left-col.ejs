@@ -1,57 +1,106 @@
-<% var defaultBgImg = '/img/biubiubiu.gif'; %>
-    <% var overlayBgImg= theme.style.gif && theme.style.gif.enable && theme.style.gif.path ? theme.style.gif.path : defaultBgImg; %>
-        <!-- <div class="overlay">;
-            <% if (theme.style.gif && theme.style.gif.enable){ %>background: url('
-                <%- url_for(overlayBgImg) %>') no-repeat ;
-                    <%}%>"></div> -->
-        <div class="intrude-less">
-            <header id="header" class="inner">
-                <a href="<%- url_for('/') %>" class="profilepic">
-			<img src="<%- url_for(theme.avatar) %>" class="js-avatar">
-		</a>
-                <hgroup>
-                    <h1 class="header-author">
-                        <a href="<%- url_for('/') %>">
-                            <%= config.author %>
-                        </a>
-                    </h1>
-                </hgroup>
-                <% if (config.subtitle) { %>
-                    <p class="header-subtitle">
-                        <%= config.subtitle %>
-                    </p>
-                    <%}%>
+<%
+  var cats = [];
+  try {
+    cats = site.categories.toArray().sort(function (a, b) { return b.posts.length - a.posts.length; });
+  } catch (e) { cats = []; }
+  var sideCatLimit = 9;
+%>
+<div class="intrude-less">
+    <header id="header" class="inner">
+        <button class="nav-toggle" type="button" data-nav-toggle aria-label="折叠或展开侧边栏" aria-expanded="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6"></path>
+            </svg>
+        </button>
 
-                        <nav class="header-menu">
-                            <ul>
-                                <% for (var i in theme.menu){ %>
-                                    <li><a href="<%- url_for(theme.menu[i]) %>" <% if (theme.open_in_new.menu){ %>target="_blank"<% } %>><%= i %></a></li>
-                                    <%}%>
-                            </ul>
-                        </nav>
-                        <nav class="header-smart-menu">
-                            <% for (var i in theme.smart_menu){ %>
-                                <% if(theme.smart_menu[i]){ %>
-                                    <a q-on="click: openSlider(e, '<%-i%>')" href="javascript:void(0)">
-                                        <%= theme.smart_menu[i] %>
-                                    </a>
-                                    <% } %>
-                                        <%}%>
-                        </nav>
-                        <nav class="header-nav">
-                            <div class="social">
-                                <% for (var i in theme.subNav){ %>
-                                    <% for (var nav in theme.subNav[i]){ %>
-                                        <a class="<%= nav %>" href="<%- url_for(theme.subNav[i][nav]) %>" title="<% if (__('subNav.title.'+ nav)){ %><%= __('subNav.title.'+ nav) %><% } else { %><%= nav %><% } %>" <% if (theme.open_in_new.subNav){ %>target="_blank"<% } %>><i class="icon-<%= nav %>"></i></a>
-                                        <%}%>
-                                            <%}%>
-                            </div>
-                            <!-- 网易云音乐插件 -->
-                            <% if (theme.music && theme.music.enable){ %>
-                                <div style="position:absolute; bottom:120px left:auto; width:85%">
-                                    <iframe frameborder="no" border="0" marginwidth="0" marginheight="0" width="240" height="52" src="//music.163.com/outchain/player?type=2&id=<%=theme.music.id||1334445174%>&auto=<%=theme.music.autoplay?1:0%>&height=32"></iframe>
-                                </div>
-                                <% } %>
-                        </nav>
-            </header>
+        <a href="<%- url_for('/') %>" class="profilepic">
+            <img src="<%- url_for(theme.avatar) %>" class="js-avatar" alt="<%= config.author %>">
+        </a>
+
+        <hgroup>
+            <h1 class="header-author">
+                <a href="<%- url_for('/') %>"><%= config.author %></a>
+            </h1>
+        </hgroup>
+        <% if (config.subtitle) { %>
+            <p class="header-subtitle"><%= config.subtitle %></p>
+        <% } %>
+
+        <nav class="header-menu">
+            <ul>
+                <% for (var i in theme.menu){ %>
+                    <li><a href="<%- url_for(theme.menu[i]) %>" <% if (theme.open_in_new.menu){ %>target="_blank"<% } %>><%= i %></a></li>
+                <% } %>
+            </ul>
+        </nav>
+
+        <nav class="header-smart-menu">
+            <% for (var j in theme.smart_menu){ %>
+                <% if(theme.smart_menu[j]){ %>
+                    <a q-on="click: openSlider(e, '<%-j%>')" href="javascript:void(0)"><%= theme.smart_menu[j] %></a>
+                <% } %>
+            <% } %>
+        </nav>
+
+        <% if (cats.length){ %>
+        <div class="side-block">
+            <h3 class="side-block__title"><span>分类</span><em>categories</em></h3>
+            <ul class="side-cats">
+                <% cats.slice(0, sideCatLimit).forEach(function (cat) { %>
+                    <li>
+                        <a href="<%- url_for(cat.path) %>">
+                            <span class="side-cats__name"><%= cat.name %></span>
+                            <span class="side-cats__count"><%= cat.posts.length %></span>
+                        </a>
+                    </li>
+                <% }); %>
+            </ul>
+            <a class="side-cats__all" href="<%- url_for('/categories/') %>">全部分类 · <%= cats.length %> &rarr;</a>
         </div>
+        <% } %>
+
+        <nav class="header-nav">
+            <div class="social">
+                <% for (var k in theme.subNav){ %>
+                    <% for (var nav in theme.subNav[k]){ %>
+                        <a class="<%= nav %>" href="<%- url_for(theme.subNav[k][nav]) %>" title="<% if (__('subNav.title.'+ nav)){ %><%= __('subNav.title.'+ nav) %><% } else { %><%= nav %><% } %>" <% if (theme.open_in_new.subNav){ %>target="_blank"<% } %>><i class="icon-<%= nav %>"></i></a>
+                    <% } %>
+                <% } %>
+            </div>
+            <% if (theme.music && theme.music.enable){ %>
+                <div style="margin-top:18px;width:100%">
+                    <iframe frameborder="no" border="0" marginwidth="0" marginheight="0" width="240" height="52" src="//music.163.com/outchain/player?type=2&id=<%=theme.music.id||1334445174%>&auto=<%=theme.music.autoplay?1:0%>&height=32"></iframe>
+                </div>
+            <% } %>
+        </nav>
+    </header>
+</div>
+
+<%# 折叠态窄栏：图标导航 %>
+<div class="rail">
+    <button class="rail__toggle" type="button" data-nav-toggle aria-label="展开侧边栏" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 6l6 6-6 6"></path>
+        </svg>
+    </button>
+
+    <a href="<%- url_for('/') %>" class="rail__avatar" title="<%= config.author %>">
+        <img src="<%- url_for(theme.avatar) %>" alt="<%= config.author %>">
+    </a>
+
+    <nav class="rail__nav">
+        <% for (var m in theme.menu){ %>
+        <a href="<%- url_for(theme.menu[m]) %>" title="<%= m %>" aria-label="<%= m %>"><%= m.charAt(0) %></a>
+        <% } %>
+    </nav>
+
+    <div class="rail__social">
+        <% for (var s in theme.subNav){ %>
+            <% for (var sn in theme.subNav[s]){ %>
+            <a class="<%= sn %>" href="<%- url_for(theme.subNav[s][sn]) %>" title="<%= sn %>" aria-label="<%= sn %>"><i class="icon-<%= sn %>"></i></a>
+            <% } %>
+        <% } %>
+    </div>
+
+    <span class="rail__mark" aria-hidden="true"><%= config.title %></span>
+</div>
