@@ -82,7 +82,7 @@ baidu_analytics: ""
 google_analytics: ""
 
 # 网站图标
-favicon: /favicon.ico
+favicon: /favicon.png
 
 # 你的头像url
 avatar: /assets/img/avatar.jpg
@@ -135,8 +135,9 @@ busuanzi:
   article_visit: true # 文章访问量显示
 
 # 网易云音乐插件
+# 现代浏览器会拦截自动播放，且外链 iframe 会拖慢首屏，默认关闭
 music:
-  enable: true
+  enable: false
   # 播放器尺寸类型(1：长尺寸、2：短尺寸)
   type: 1
   id: 28285910 # 网易云分享的音乐ID(更换音乐请更改此配置项)
@@ -202,7 +203,7 @@ word_count:
 # 文字输入特效
 # https://github.com/disjukr/activate-power-mode
 activate_power_mode:
-  enable: true
+  enable: false
   # 使输入模式丰富多彩
   colorful: true
   # 是否开启摇动
@@ -210,7 +211,8 @@ activate_power_mode:
 
 # 飘雪特效
 # https://github.com/MlgmXyysd/snow.js
-snow: true
+# 关闭后可去掉对旧版 jQuery 2.1.4 的加载（该文件存在已知 XSS CVE）
+snow: false
 
 # 彩带2.自动飘动
 ribbon_flow: false

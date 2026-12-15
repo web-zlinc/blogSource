@@ -21,13 +21,16 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" >
   <link rel="dns-prefetch" href="<%= config.url %>">
   <title><% if (title){ %><%= title %> | <% } %><%= config.title %></title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <% if (is_home()){ %>
-    <%# "辅助函数（Helpers）https://hexo.io/zh-cn/docs/helpers.html#%E6%9D%A1%E4%BB%B6%E5%87%BD%E6%95%B0" %>
-    <!-- <meta name="keywords" content="<%=config.keywords%>">
-    <meta name="description" content="<%=config.description%>"> -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <%
+    var pageKeywords = (page.tags && page.tags.length) ? page.tags.map(function (t) { return t.name; }).join(',') : config.keywords;
+    var pageDescription = page.description || (page.excerpt ? strip_html(page.excerpt).replace(/\s+/g, ' ').trim().slice(0, 150) : config.description);
+  %>
+  <% if (pageKeywords) { %>
+  <meta name="keywords" content="<%= pageKeywords %>">
   <% } %>
-  <%- open_graph({twitter_id: theme.twitter, google_plus: theme.google_plus, fb_admins: theme.fb_admins, fb_app_id: theme.fb_app_id}) %>
+  <link rel="canonical" href="<%= config.url + url_for(page.path || '/') %>">
+  <%- open_graph({title: title, description: pageDescription, twitter_id: theme.twitter, google_plus: theme.google_plus, fb_admins: theme.fb_admins, fb_app_id: theme.fb_app_id}) %>
   <% if (theme.rss){ %>
     <link rel="alternative" href="<%- url_for(theme.rss) %>" title="<%= config.title %>" type="application/atom+xml">
   <% } %>
