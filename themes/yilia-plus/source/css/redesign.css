@@ -1213,9 +1213,22 @@ html.read-mode .btn-readmode svg {
   background: var(--accent-tint) !important;
 }
 
+.article-info .article-more-link {
+  margin: 0 0 0 auto !important;
+  padding: 0;
+  float: none;
+  display: flex;
+}
+
+.article-info .clearfix {
+  display: none;
+}
+
 .article-info .article-more-a {
-  margin-left: auto;
-  padding: 5px 14px;
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 4px 13px;
   border: 1px solid var(--rule);
   border-radius: 2px;
   font-family: var(--font-mono);
