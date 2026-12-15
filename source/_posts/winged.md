@@ -6,6 +6,8 @@ comments: true
 tags: 
 	 - winged
    - winged-cli
+categories:
+  - 框架实践
 ---
 
 ## 前言

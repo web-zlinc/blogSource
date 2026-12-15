@@ -6,6 +6,8 @@ comments: true
 tags: 
 	 - vue
    - javaScript
+categories:
+  - 框架实践
 ---
 
 ## 前言

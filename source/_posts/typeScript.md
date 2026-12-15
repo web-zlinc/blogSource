@@ -6,6 +6,8 @@ date: 2021-10-09 10:55
 comments: true
 tags: 
 	 - typeScript
+categories:
+  - 前端基础
 ---
 
 ## 定义

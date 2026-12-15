@@ -6,6 +6,8 @@ comments: true
 tags: 
 	- javaScript
 key: "1"
+categories:
+  - 前端基础
 ---
 
 ### 栈（FILO, first in last out）

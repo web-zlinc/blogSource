@@ -8,6 +8,8 @@ tags:
   - AI
   - MCP
   - Agent
+categories:
+  - AI 笔记
 ---
 
 大模型应用开发涉及的概念很多：Token、Context、Prompt、Tool、MCP、Agent、Agent Skill……单独看每个词都不难，难的是把它们放进同一张图里，理解彼此的关系。

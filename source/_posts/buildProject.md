@@ -7,6 +7,8 @@ tags:
 	- umi
   - react
 key: "1"
+categories:
+  - 工程与部署
 ---
 
 ### 前言

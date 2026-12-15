@@ -6,6 +6,8 @@ comments: true
 tags: 
 	- javascript
 key: "1"
+categories:
+  - 前端基础
 ---
 
 ### 前言

@@ -7,6 +7,8 @@ tags:
 	 - react
 	 - typeScript
    - GGEditor
+categories:
+  - 框架实践
 ---
 
 ### 前言
