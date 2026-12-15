@@ -4,7 +4,7 @@ menu:
 # subNav-子导航
 subNav:
   - github: "https://github.com/web-zlinc" # (支持设置多个)
-  - gitee: "https://gitee.com/web_lin" # 码云
+  - gitee: "https://gitee.com/krillin" # 码云
   # - cnblog: "#"
   # - blog: "#"
   # - csdn: "#"
@@ -275,7 +275,7 @@ friends:
   GitHub:
     url: https://github.com/web-zlinc
   码云:
-    url: https://gitee.com/web_lin
+    url: https://gitee.com/krillin
  
 
 # 关于我
