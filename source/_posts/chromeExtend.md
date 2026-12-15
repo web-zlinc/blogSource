@@ -2,6 +2,7 @@
 title: Chrome扩展程序的开发及服务器部署实时更新
 layout: page
 date: 2024-03-22 19:05
+updated: 2026-12-15 11:05:00
 comments: true
 tags: 
   - html
@@ -11,235 +12,249 @@ tags:
 key: "1"
 ---
 
-### 扩展程序是什么
-扩展程序主要是能够修改或增强 Chrome 浏览器功能的小程序。对前端开发人员非常友好，因为扩展程序是使用 Web 开发技术创建的：HTML、CSS 和 JavaScript。
+Chrome 扩展本质上是用 Web 技术（HTML、CSS、JavaScript）编写的小程序，用来增强或修改浏览器行为。对前端开发者来说上手成本很低，但要真正跑通「开发 → 打包 → 自建服务器分发 → 自动更新」这条链路，还是有不少细节需要注意。
+
+这篇文章基于 Manifest V3，先梳理扩展的核心组成，再给出消息通信的正确写法，最后完整走一遍自建服务器的部署与实时更新流程。
 
 <!--more-->
 
-### 开发入门
-chrome扩展程序主要由一下几部分组成
-- **manifest.json：** 相当于插件的 meta 信息，包含插件的名称、版本号、图标、脚本文件名称等，这个文件是每个插件都必须提供的，其他几部分都是可选的。
-- **background script：** 可以调用全部的 chrome 插件 API，实现跨域请求、网页截屏、弹出 chrome 通知消息等功能。相当于在一个隐藏的浏览器页面内默默运行。
-- **页面功能：** 包括点击插件图标弹出的页面（简称 popup）、插件的配置页面（简称 options）。
-- **content script：** 早期也被称为 injected script，是插件注入到页面的脚本，但是不会体现在页面 DOM 结构里。content script 可以操作 DOM，但是它和页面其他的脚本是隔离的，访问不到其他脚本定义的变量、函数等，相当于运行在单独的沙盒里。content script 可以调用有限的 chrome 插件 API，网络请求收到同源策略限制。
+### 一、扩展程序是什么
 
-#### manifest.json字段说明
+扩展程序主要由以下几个部分组成：
+
+- **manifest.json**：扩展的「元信息 + 配置中心」，声明名称、版本、图标、权限、脚本入口等。这是每个扩展必须提供的文件，其余部分都是可选的。
+- **background script**：运行在后台的脚本，可以调用大部分扩展 API，负责跨域请求、消息中转、状态管理等。在 MV3 中它由 Service Worker 承担，不再常驻。
+- **页面功能**：包括点击图标弹出的页面（popup）、扩展的配置页（options）、开发者工具页（devtools）等。
+- **content script**：注入到网页中执行的脚本，不体现在页面 DOM 结构里。它可以操作 DOM，但与页面其他脚本隔离（运行在独立的沙盒环境），拿不到页面脚本定义的变量和函数，网络请求也受同源策略限制。
+
+### 二、manifest.json 关键字段
+
+一个可直接加载的 MV3 配置示例如下：
+
 ```json
-  {
-  // Required - 通俗易懂
+{
   "manifest_version": 3,
   "name": "My Extension",
-  "version": "versionString",
-
-   // 『重点』action配置项主要用于点击图标弹出框，对于弹出框接受的是html文件
-  "action": {
-     "default_title": "Click to view a popup",
-   	 "default_popup": "popup.html"
-   }
-    
-  // 通俗易懂
-  "default_locale": "en",
+  "version": "1.0.0",
   "description": "A plain text description",
-  "icons": {...},
-  "author": ...,
-
-  // 『重点』下面将出现的background.js 配置service work
+  "action": {
+    "default_title": "Click to view a popup",
+    "default_popup": "popup.html"
+  },
   "background": {
-    // Required
-    "service_worker": "service-worker.js",
+    "service_worker": "service-worker.js"
   },
-
-    // 『重点』下面将出现content_script.js 应用于所有页面上下文的js
   "content_scripts": [
-     {
-       "matches": ["https://*.nytimes.com/*"],
-       "css": ["my-styles.css"],
-       "js": ["content-script.js"]
-     }
-   ],
-
-    // 使用/添加devtools中的功能
-  "devtools_page": "devtools.html",
-
-    /**
-    * 三个permission
-    * host_permissions - 允许使用扩展的域名
-    * permissions - 包含已知字符串列表中的项目 【只需一次弹框要求允许】
-    * optional_permissions - 与常规类似permissions，但由扩展的用户在运行时授予，而不是提前授予【安全】
-    * 列出常见选项
-    * {
-    *		activeTab: 当扩展卡选项被改变需要重新获取新的权限
-    *		tabs: 操作选项卡api（改变位置等）
-    *		downloads: 访问chrome.downloads API 的权限 便于下载但还是会受到跨域影响
-    *		history: history api权限
-    *		storage: 访问localstorage/sessionStorage权限
-    * }
-    */
-  "host_permissions": ["http://*/*", "https://*/*"],
-  "permissions": ["tabs"],
+    {
+      "matches": ["https://*.example.com/*"],
+      "css": ["my-styles.css"],
+      "js": ["content-script.js"]
+    }
+  ],
+  "host_permissions": ["https://*/*"],
+  "permissions": ["tabs", "scripting", "storage"],
   "optional_permissions": ["downloads"],
-
-    // 内部弹出可选页面 - 见fehelper操作页
-  "options_page": "options.html",
-  "options_ui": {
-    "chrome_style": true,
-    "page": "options.html"
-  },
+  "options_page": "options.html"
 }
 ```
-#### popup -- 弹窗页面
-popup 页面也非常好理解，在 `manifest.json` 的定义里它是 `browser_action`， 就是我们扩展程序的界面（弹窗页）
 
-#### content script
-> content script 脚本是指能够在浏览器已经加载的页面内部运行的 javascript 脚本。可以理解为在页面加载玩完毕之后扩展程序会为页面注入一个或多个脚本，这些脚本可以获得浏览器所访问的 web 页面的详细信息。也就是我们可以利用这个脚本收集页面上各种我们需要的信息。
+各字段的作用：
 
-注入方式有两种：
-- manifest.json文件声明式注入
-  ```json
-  {
-      "content_scripts": [
-        {
-          "matches": ["http://*/*", "https://*/*"],
-          "run_at": "document_idle",
-          "js": ["content.js"]
-        }
-      ]
-  }
-  ```
-  各个字段都比较直观。其中：
-  1.  matches 表示页面 url 匹配时才加载
-  2.  `run_at` 表示在什么时机加载，一般是 `document_idle`，避免 content_scripts 影响页面加载性能。
+| 字段 | 作用 |
+| --- | --- |
+| `manifest_version` | 清单版本，当前为 3 |
+| `action` | 工具栏图标及点击后弹出的 popup 页面 |
+| `background.service_worker` | 后台脚本入口（MV3 用 Service Worker 替代后台页） |
+| `content_scripts` | 声明式注入的脚本和样式，按 `matches` 匹配页面 |
+| `host_permissions` | 允许扩展访问的域名范围 |
+| `permissions` | 需要用户一次性授权的 API 权限 |
+| `optional_permissions` | 运行时按需申请的权限，更安全 |
+| `options_page` | 扩展配置页 |
+| `devtools_page` | 注册 DevTools 面板的页面 |
 
-    需要注意的是，如果用户已经打开了 N 个页面，然后再安装插件，这 N 个页面除非重新刷新，否则是不会加载 manifest 声明的 content_scripts。安装插件之后新打开的页面是可以加载 content_scripts 的。
-- 用程序动态注入脚本，代码如下：
+三类权限的区别：
 
-    ```js
-    chrome.tabs.executeScript({
-      file: 'content.js'
-    });
+- `host_permissions`：允许访问哪些域名
+- `permissions`：安装时一次性弹窗授权
+- `optional_permissions`：运行时由用户按需授予，适合敏感能力
 
-    ```
-#### background -- 后台网页
-chrome扩展程序将后台网页分为两种类型：
--   持续运行的后台网页
--   事件页面
+常用权限：
 
-**是否持久存在是事件页面与后台网页之间的根本区别**。
-> 应用和扩展程序通常需要长时间运行的脚本来管理某些任务或状态，这就是后台页面的作用。事件页面只在需要时加载，当事件页面不活动时就会卸载，以便释放内存和其他系统资源，所以一般而言是推荐使用事件页面。
+- `activeTab`：访问当前激活标签页（用户操作后临时授予）
+- `tabs`：操作标签页相关 API（如获取、切换标签页）
+- `downloads`：调用下载 API（仍会受跨域限制）
+- `history`：访问浏览历史
+- `storage`：使用 `chrome.storage` 持久化数据
 
-它存在的目的在于，在扩展的整个生命周期内需要长时间管理一些任务或状态。它的主要功能及适用场景，大致如下：
--   事件页面监听的某个事件触发
--   应用或扩展程序第一次安装或者更新到新版本（为了注册事件）
--   内容脚本或其他扩展程序发送消息
--   扩展程序中的其他视图调用了 runtime.getBackgroundPage
+### 三、content script 的两种注入方式
 
-#### Content Script向background通信
-- 注入页面脚本content.js
-  ```js
-  // 发送消息
-    chrome.runtime.sendMessage(
+#### 1. 声明式注入
+
+在 `manifest.json` 中配置，匹配到页面时自动注入：
+
+```json
+{
+  "content_scripts": [
     {
-        msg: '从 Content Script 向 事件页面 传递消息',
-        result: 1
-    },
-    function(response) {
-        if (response && response.msg) {
-            console.log(response.msg);
-        }
+      "matches": ["http://*/*", "https://*/*"],
+      "run_at": "document_idle",
+      "js": ["content.js"]
     }
-    );
-  ```
-- background.js 后台页面
-  ```js
-     // 接收消息
-    chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
-      if (request.result) {
-          sendResponse({
-              farewell: "ok"
-          });
-      }
-    });
-  ```
-在发送端，可以使用 `runtime.sendMessage` 或 `tabs.sendMessage` 方法。这些方法分别允许您从内容脚本向扩展程序或者反过来发送可通过 JSON 序列化的消息，可选的 callback 参数允许您在需要的时候从另一边处理回应。
+  ]
+}
+```
 
-而在接收端，我们需要设置一个 `runtime.onMessage` 事件监听器来处理消息。
-#### popup 弹窗向ContentScript通信
-- popup弹窗页面
-  ```js
-  let obj = {
-      msg: '从 popup 弹窗页面  向 Content Script 传递消息',
-      result: 0
-    };
+- `matches`：页面 URL 匹配时才加载
+- `run_at`：注入时机，一般用 `document_idle`，避免阻塞页面加载
 
-    // 发送消息
-    chrome.tabs.query({ active: true, currentWindow: true }, function(tabs) {
-      chrome.tabs.sendMessage(tabs[0].id, obj, function(response) {
-          console.log("Send Success");
-      });
-    });
-  ```
-- Content Script
-  ```js
-    // 接收消息
-    chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
-      console.log(sender.tab ? "来自内容脚本：" + sender.tab.url : "来自扩展程序");
+需要注意：如果用户已经打开了 N 个页面再安装扩展，这些页面**必须刷新后**才会加载声明的 content script；安装之后新打开的页面会立即生效。
 
-      if (request && !request.result) {
-          console.log(result.msg);
-      }
-    });
-  ```
-需要注意，从 popup 弹窗页面 向 Content Script 传递消息时，由于浏览器可能同时打开多个 tab 页，所以需要指定一下传递的页面，指定发送至哪一个标签页。
+#### 2. 动态注入（MV3）
 
-使用 `chrome.tabs.query({ active: true, currentWindow: true }, function(tabs) {})` 则能正确选中当前打开的标签页。
-### 服务器部署
-1. 修改扩展程序源码根目录下manifest.json配置文件version字段值, 同时添加update_url字段，该字段值为服务器提供的获取更新插件的update.xml文件的接口
+MV3 不再使用 `chrome.tabs.executeScript`，改为 `chrome.scripting.executeScript`，并且需要声明 `scripting` 权限与对应的 `host_permissions`：
+
+```js
+chrome.scripting.executeScript({
+  target: { tabId: tab.id },
+  files: ['content.js']
+});
+```
+
+### 四、background 与消息通信
+
+MV3 的 background 是 Service Worker，**不常驻**：空闲一段时间后会被浏览器回收，有事件时再唤醒。因此不要把关键状态存在全局变量里，应该用 `chrome.storage` 持久化。
+
+#### content script 向 background 发送消息
+
+content.js：
+
+```js
+chrome.runtime.sendMessage({ type: 'PING', payload: 1 }, (response) => {
+  if (response && response.ok) {
+    console.log('background 回应：', response.message);
+  }
+});
+```
+
+service-worker.js：
+
+```js
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request.type === 'PING') {
+    sendResponse({ ok: true, message: 'pong' });
+  }
+});
+```
+
+如果需要在回调里做异步操作，记得在监听器中 `return true`，否则消息通道会提前关闭。
+
+#### popup 向 content script 发送消息
+
+popup 页面：
+
+```js
+chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+  chrome.tabs.sendMessage(tabs[0].id, { type: 'FROM_POPUP' }, (response) => {
+    console.log('content script 回应：', response);
+  });
+});
+```
+
+content.js：
+
+```js
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request.type === 'FROM_POPUP') {
+    console.log('收到来自扩展页面的消息');
+    sendResponse({ ok: true });
+  }
+});
+```
+
+两个易混 API 的区别：
+
+| API | 使用场景 |
+| --- | --- |
+| `runtime.sendMessage` | 发给扩展内的其他部分（background、popup、options） |
+| `tabs.sendMessage` | 发给指定标签页的 content script |
+
+由于浏览器可能同时打开多个标签页，popup 向 content script 发消息时必须先通过 `chrome.tabs.query({ active: true, currentWindow: true })` 拿到当前标签页的 `tabId`，否则不知道该发给谁。
+
+### 五、自建服务器部署与自动更新
+
+Chrome 扩展不一定要上架应用商店，也可以通过自建服务器分发并自动更新。完整流程如下。
+
+#### 1. 修改 manifest.json
+
+更新 `version` 字段，并添加 `update_url`，指向服务器上提供更新信息的 `update.xml`：
+
 ```json
 {
   "name": "Getting Started Example",
   "description": "Build an Extension!",
-  "version": "1.0",
+  "version": "1.1.5",
   "manifest_version": 3,
-   "update_url": "http://xxx.xx.xxx:xxxx/update.xml"
+  "update_url": "https://xxx.xx.xxx:xxxx/update.xml"
 }
 ```
-2. 将开发好的扩展程序打包成crx文件，打开chrome浏览器开发者工具选择扩展程序并开启开发者模式
 
-![image.png](https://p6-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/6be124e9a0a546e287616ccc06cbb0ed~tplv-k3u1fbpfcp-jj-mark:0:0:0:0:q75.image#?w=961&h=678&s=87759&e=png&b=fdfdfd)
-![image.png](https://p1-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/e1ff4e2b93b243eeb1ca0f53297b1f3e~tplv-k3u1fbpfcp-jj-mark:0:0:0:0:q75.image#?w=730&h=606&s=59468&e=png&b=666666)
-3. 将打包好的crx文件拷贝到服务器对应目录下，并在同级目录创建update.xml文件
+#### 2. 打包成 crx 并本地加载验证
 
-![image.png](https://p6-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/46c1b161e10f4ac292b75d54a40d922f~tplv-k3u1fbpfcp-jj-mark:0:0:0:0:q75.image#?w=1587&h=833&s=509100&e=png&b=fcfbfb)
-update.xml文件内容如下：
+打开 Chrome 扩展管理页，开启「开发者模式」，将源码目录打包成 crx，同时把源码拖入页面确认可正常加载：
+
+![打包 crx 与加载已解压的扩展程序](/images/chromeExtend/package-crx.png)
+
+![开发者模式下的扩展加载](/images/chromeExtend/load-unpacked.png)
+
+#### 3. 上传服务器并编写 update.xml
+
+将 crx 文件拷贝到服务器的分发目录，并在同级目录创建 `update.xml`，目录结构类似：
+
+![服务器上的 crx 与 update.xml](/images/chromeExtend/server-files.png)
+
+`update.xml` 内容：
+
 ```xml
 <?xml version='1.0' encoding='UTF-8'?>
-
 <gupdate xmlns='http://www.google.com/update2/response' protocol='2.0'>
-
   <app appid='xxxxxxxxxxxxxxxxxxxxxxxxxxx'>
-
-    <updatecheck codebase='http://xxx.xx.xx:xxx/home/updata/busnissHelper.crx' version='1.1.5' />
-
+    <updatecheck codebase='https://xxx.xx.xx:xxx/home/updata/busnissHelper.crx' version='1.1.5' />
   </app>
-
 </gupdate>
 ```
->**xml文件需要注意**
-> - appid：扩展程序源码打包成crx文件后拖拽到扩展程序里显示多的id
-> - codebase：对应后端提供的获取crx文件的接口路径
-> - version：与扩展程序源码根目录下manifest.json配置文件下的version字段值一致
 
-![image.png](https://p6-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/abace0043e3c4e9d9eace68b153baa3f~tplv-k3u1fbpfcp-jj-mark:0:0:0:0:q75.image#?w=1105&h=687&s=51879&e=png&b=fefefe)
-4. 服务器相关文件更新替换好后，利用docker可视化管理工具重新部署
+三个字段必须对得上：
 
-![image.png](https://p9-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/fb2b315b65d1480fb13ce0fd79fcfc68~tplv-k3u1fbpfcp-jj-mark:0:0:0:0:q75.image#?w=1414&h=634&s=99359&e=png&b=fafafa)
-5. 查看扩展程序更新后的效果
+- `appid`：crx 安装到浏览器后显示的扩展 ID
+- `codebase`：服务器上 crx 文件的访问地址
+- `version`：必须与 `manifest.json` 中的 `version` 完全一致，否则不会触发更新
 
-![image.png](https://p1-juejin.byteimg.com/tos-cn-i-k3u1fbpfcp/c4af71381c9045e79494b5e67026c035~tplv-k3u1fbpfcp-jj-mark:0:0:0:0:q75.image#?w=1076&h=900&s=94273&e=png&b=fefefe)
-### 总结
-以上主要是对Manifest V3进行的讲解的。V2与V3相关配置有所更新，可参考[迁移清单](https://doc.yilijishu.info/chrome/mv3-migration-checklist.html)。
-另外我在开发过程中遇到过一下问题：
-- 扩展程序如要使用第三方库（如：JQuery）需要将压缩文件下载到本地源码目录不能通过cdn的形式引入使用
-- 使用V3版本设计到异步请求的可以直接使用内置fetch与服务端通信
+![update.xml 与扩展 ID 对应关系](/images/chromeExtend/update-xml.png)
 
-总体来讲，chrome扩展程序开发对前端开发是比较友好且易上手的，需要着重关注的有contentScript、backgroundScript、Manifest.json这几个模块，涉及到chrome提供的api可参考[Google Chrome Extension官方文档](https://developer.chrome.com/docs/extensions/reference/scripting/#type-CSSInjection "Google Chrome Extension官方文档")。
+#### 4. 重新部署服务器
+
+替换服务器上的 crx 和 `update.xml` 后，用 Docker 可视化管理工具重新部署对应服务：
+
+![Docker 重新部署](/images/chromeExtend/docker-redeploy.png)
+
+#### 5. 验证更新效果
+
+等待浏览器自动检查更新（或手动在扩展页点击「更新」），确认版本号已经变化、功能正常：
+
+![扩展更新后的效果](/images/chromeExtend/update-result.png)
+
+> 补充说明：`update_url` 只对自建分发（开发者模式安装、企业策略部署）生效。通过 Chrome 应用商店安装的扩展由商店接管更新，会忽略该字段。另外，`codebase` 建议使用 HTTPS，避免被浏览器判定为不安全来源。
+
+### 六、踩坑记录
+
+- **第三方库必须本地化**：MV3 的 CSP 禁止加载远程代码，jQuery 之类的库需要下载到源码目录后通过相对路径引入，不能用 CDN。
+- **网络请求用 fetch**：MV3 的 Service Worker 环境可以直接使用内置 `fetch` 与服务端通信，无需再引入 `XMLHttpRequest`。
+- **不要依赖 Service Worker 的内存状态**：它随时可能被回收，跨事件的状态请写入 `chrome.storage`。
+- **已打开的页面不会自动注入**：安装或更新扩展后，旧标签页需要刷新才能加载新的 content script。
+- **动态注入的权限**：使用 `chrome.scripting.executeScript` 时，务必同时声明 `scripting` 权限和匹配的 `host_permissions`。
+
+### 七、总结
+
+Chrome 扩展开发对前端同学非常友好，重点吃透三个模块即可：**manifest.json**（配置与权限）、**content script**（页面注入与 DOM 操作）、**background**（事件中转与状态管理）。消息通信是所有功能串联的关键，先分清 `runtime.sendMessage` 和 `tabs.sendMessage` 的适用场景，再处理异步回调和 Service Worker 的生命周期问题。
+
+Manifest V2 与 V3 的配置差异较大，迁移时可以参考[官方迁移清单](https://developer.chrome.com/docs/extensions/develop/migrate)。更多 API 用法见 [Chrome Extensions 官方文档](https://developer.chrome.com/docs/extensions/reference/)。
