@@ -7,12 +7,17 @@ tags:
 	 - vue
    - javaScript
 ---
-## 前言
-> 前面一直想要探索一下vue源码的奥秘，刚好最近工作任务不是很重没有加班，就利用工作之余的时间研究一下vue源码，下面是自己在此过程中对部分知识点的梳理，不是很全面也还在学习中，会不断完善更新。
-### 观察者模式
 
-类似于node的的Event模块，使用一个容器对象来存储注册的事件，提供on方法注册事件，off方法移除事件，emit方法发射事件。如下：
+## 前言
+
+> 一直想探索一下 Vue 源码的奥秘，刚好最近工作任务不重、没有加班，便利用工作之余的时间研究了一番。下面是这个过程中对部分知识点的梳理，并不全面，也仍在学习中，会不断完善更新。
+
+## 观察者模式
+
+类似于 Node 的 Event 模块：使用一个容器对象来存储注册的事件，提供 `on` 方法注册事件、`off` 方法移除事件、`emit` 方法触发事件。示例如下：
+
 <!--more-->
+
 ```js
 class Event {
     constructor() {
@@ -57,7 +62,7 @@ class Event {
 const event = new Event()
 ```
 
-### 插值语法解析实现
+## 插值语法解析实现
 
 ```js
 function getValueByPath(obj, path) {
@@ -80,9 +85,9 @@ const value = str.replace(reg, (_, g) => {
 })
 ```
 
-### 属性代理
+## 属性代理
 
-在vue里`const app = new Vue(options)`通过optinos传递的data属性，在vue底层initData的时候将options上的很多属性都绑定到了vue实例上，因此我们可以通过app.xxx访问到options.data.xxx上的对应的属性值，修改app.xxx =xxx 同样会同步修改到data.xxx。
+在 Vue 中，`const app = new Vue(options)` 通过 `options` 传入的 `data`，会在 Vue 底层执行 `initData` 时被代理到 Vue 实例上。因此可以通过 `app.xxx` 访问 `options.data.xxx` 对应的属性值，修改 `app.xxx = xxx` 同样会同步修改到 `data.xxx`。
 
 实现原理大致如下：
 
@@ -122,7 +127,7 @@ class Vue {
 const app = new Vue(options)
 ```
 
-### 数据响应式处理
+## 数据响应式处理
 
 ```js
 
@@ -196,9 +201,9 @@ const observe = ( obj ) => {
 }
 ```
 
-**注意：**针对数组类型的响应式操作任然存在缺陷，如直接对array.length进行操作
+**注意：**针对数组类型的响应式操作仍然存在缺陷，例如直接对 `array.length` 进行操作。
 
-然后在上面`属性代理`那里定义的initData方法里调用`observe(this._data)`实现对_data数据的响应式处理
+然后在上文“属性代理”中定义的 `initData` 方法里调用 `observe(this._data)`，即可实现对 `_data` 数据的响应式处理。
 
 ```js
 initData(){
@@ -215,43 +220,45 @@ initData(){
   }
 ```
 
-### 发布订阅模式
+## 发布订阅模式
 
-形式： 不局限于函数，形式可以是对象等
+形式并不局限于函数，也可以是对象等。
 
-- 中间的**全局的容器 **，用来**存储**可以被触发的东西（函数，对象）；
+- 需要一个**全局容器**，用来**存储**可以被触发的东西（函数、对象）；
 
-- 需要一个方法，可以往容器中**传入**东西（函数，对象）
+- 需要一个方法，可以往容器中**传入**东西（函数、对象）；
 
-- 需要一个方法，可以将容器中的东西取出来**使用**（函数调用，对象的方法调用）
+- 需要一个方法，可以将容器中的东西取出来**使用**（函数调用、对象的方法调用）。
 
-在vue页面中变更（diff）是以组件为单位，如果页面中只有一个组件（Vue实例），不会有性能损失，但如果有多个组件（多个watcher的一种情况），第一次会有多个组件watcher存入到全局watcher中。假如修改了局部数据（某个组件的数据），表示只会对该组件进行diff算法，也就是说只会重新生成该组件的抽象语法树，只会访问该组件的watcher表示再次往全局存储的只有改组件的watcher，页面更新的时候也就只需要更新一部分
+在 Vue 页面中，变更（diff）是以组件为单位的。如果页面中只有一个组件（Vue 实例），不会有性能损失；但如果有多个组件（即存在多个 watcher 的一种情况），首次会有多个组件 watcher 存入全局 watcher 中。
 
-> **虚拟dom：**就对应就是一个页面组成的最小单位 **组件**
+假如修改了局部数据（某个组件的数据），则只会对该组件进行 diff，也就是说只会重新生成该组件的抽象语法树，只会访问该组件的 watcher，再次往全局存储的也只有该组件的 watcher，页面更新时也就只需要更新一部分。
+
+> **虚拟 DOM：**对应页面组成的最小单位——**组件**。
 >
-> **data:** 对应与我们在组件里定义的数据
+> **data：**对应我们在组件里定义的数据。
 >
-> **watcher：** 与组件存在一一对应的关系，它主要是监听到组件数据修改就会派发更新，内存中会全局存储watcher（可以有多个watcher，并且至少会有一个watcher）
+> **watcher：**与组件存在一一对应的关系，主要负责监听组件数据修改并派发更新。内存中会全局存储 watcher（可以有多个 watcher，并且至少会有一个 watcher）。
 
-#### 什么时候会将组件对应的wather存入全局watcher
+### 什么时候会将组件对应的 watcher 存入全局 watcher
 
-> 在模板渲染与虚拟Dom生成的时候会读取数据，此时会调用depend方法，将对应的watcher存入全局watcher中。
+> 在模板渲染与虚拟 DOM 生成时会读取数据，此时会调用 `depend` 方法，将对应的 watcher 存入全局 watcher 中。
 
-#### 什么时候调用watcher做派发更新
+### 什么时候调用 watcher 做派发更新
 
-> 当修改数据的时候，也就是设置组件里定义的data属性的时候，会调用notify方法，将全局的所有watcher一一触发
+> 当修改数据时，也就是设置组件里定义的 data 属性时，会调用 `notify` 方法，将全局的所有 watcher 一一触发。
 
-下面让我们来看看代码层面的实现：
+下面看代码层面的实现。
 
-watcher观察者，用于发射更新行为，会提供以下方法：
+watcher 观察者用于发射更新行为，会提供以下方法：
 
-- `get()`用来进行**计算**或者**执行**处理函数
+- `get()`：用来进行**计算**或者**执行**处理函数；
 
-- `update()`公共的外部方法，该方法会触发内部的run方法
+- `update()`：公共的外部方法，该方法会触发内部的 `run` 方法；
 
-- `run()`运行，用来判断内部是使用异步还是同步运行等，这个方法最终会调用内部的get方法
+- `run()`：运行，用来判断内部是使用异步还是同步运行等，这个方法最终会调用内部的 `get` 方法；
 
-- `cleanupDep()` 简单理解为清除队列
+- `cleanupDep()`：简单理解为清除队列。
 
 ```js
 let watcherid = 0;
@@ -295,20 +302,20 @@ class Watcher {
 }
 ```
 
-Dep对象，该对象提供依赖收集（depend）的功能，和派发更新（notify）的功能，在notify中去调用watcher的update方法
+Dep 对象提供依赖收集（depend）与派发更新（notify）的功能，并在 `notify` 中去调用 watcher 的 `update` 方法。
 
-#### watcher与Dep的关系
+### watcher 与 Dep 的关系
 
-所谓依赖收集 **实际上就是告诉当前的watcher什么属性被访问了**，那么在这个watcher计算的时候或者渲染的时候就会将这些收集到的属性进行更新
+所谓依赖收集，**实际上就是告诉当前的 watcher 有哪些属性被访问了**，那么在 watcher 计算或者渲染的时候，就会更新这些收集到的属性。
 
-#### 如何将属性与当前的watcher关联起来
+### 如何将属性与当前的 watcher 关联起来
 
-> 在全局准备一个targetStack（watcher栈， 简单的理解为 watcher ”数组“，把一个操作中需要使用的watcher都存储起来），在watcher调用get方法的时候，将当前watcher放到全局，在ge t之前结束的时候（之后），将这个全局的watcher移除，提供：push Target、popTarget。在每个属性中都有一个Dep对象
+> 在全局准备一个 targetStack（watcher 栈，可简单理解为一个 watcher “数组”，把一个操作中需要用到的 watcher 都存储起来）。watcher 调用 `get` 方法时，将当前 watcher 放到全局；`get` 结束之后，再移除这个全局 watcher，对应提供 `pushTarget`、`popTarget` 两个方法。每个属性中都持有一个 Dep 对象。
 
-在访问对象属性的时候（ge t），我们的渲染watcher就在全局中将属性与watcher关联，其实就是将当前渲染的watcher存储到属性相关的dep中。同事讲de p也存储到全局的watcher中（互相引用的关系）
+在访问对象属性时（`get`），渲染 watcher 就在全局中将属性与 watcher 关联起来，其实就是把当前渲染的 watcher 存储到属性相关的 dep 中；同时把 dep 也存储到全局的 watcher 中，二者互相引用。
 
-- 属性引用了当前的渲染 watcher, **属性知道谁渲染它**
-- 当前渲染 watcher 引用了 访问的属性 ( Dep ), **当前的 Watcher 知道渲染了什么属性**
+- 属性引用了当前的渲染 watcher，**属性知道谁渲染它**；
+- 当前渲染 watcher 引用了访问的属性（Dep），**当前的 watcher 知道渲染了什么属性**。
 
 ```js
 let depid = 0;
@@ -359,7 +366,9 @@ const popTarget() {
 }
 
 ```
-### 数组去重
+
+## 数组去重
+
 ```js
   const arr = [1, 2, 3, 3, 5, 7, 2, 8, 1, 7, 5, 8];
   const obj = {};

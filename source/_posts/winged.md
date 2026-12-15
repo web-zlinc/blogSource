@@ -17,10 +17,10 @@ tags:
 ## 主要功能
 
 - es6 class 语法描述视图
-- 包含类 html 模版语言。支持双向数据绑定、事件绑定、逻辑表述
+- 包含类 html 模板语言，支持双向数据绑定、事件绑定、逻辑表述
 - 支持数据变更检测（vWatch）和计算属性（vComputed）_eventData_: this['SE']['changetodoitem']
 - 提供组件化能力
-- 基于代码生成 t s 类型约束
+- 基于代码生成 ts 类型约束
 - 提供命令行接口（winged cli）
 
   - 创建项目
@@ -82,21 +82,21 @@ tags:
 
 ## 基本概念
 
-> Winged 和其他框架主要的不同，在于会通过 html 生成对应的 `v.ts` 文件；`v.ts`会暴露一个抽象类（typescript abstract class），使用者通过在自己的 ts 文件编写一个类(class)并继承它，来使用`Winged`提供的功能。
+> Winged 与其他框架的主要不同之处，在于会通过 html 生成对应的 `v.ts` 文件；`v.ts` 会暴露一个抽象类（TypeScript abstract class），使用者只需在自己的 ts 文件中编写一个类（class）并继承它，即可使用 Winged 提供的功能。
 
 ### 文件概念
 
-- [视图结构文件](https://www.yuque.com/n_tech/winged/zppy00)（view struct file）**:** 用于生成`v.ts`文件的 html，也叫或**视图模板**（view tpl, tpl=template）
+- [视图结构文件](https://www.yuque.com/n_tech/winged/zppy00)（view struct file）**：**用于生成 `v.ts` 文件的 html，也叫**视图模板**（view tpl，tpl=template）；
 
-- **抽象视图文件**（abs view file, abs=abstract）**:**由视图结构文件生成的`v.ts`文件，也叫**v 文件**(v file)
+- **抽象视图文件**（abs view file，abs=abstract）**：**由视图结构文件生成的 `v.ts` 文件，也叫 **v 文件**（v file）；
 
-- **实现视图文件**(impl view file, impl=implementation)**:**将继承并实现这个 v 文件的 ts 文件，也称为**视图类文件**(view class file)
+- **实现视图文件**（impl view file，impl=implementation）**：**继承并实现这个 v 文件的 ts 文件，也称为**视图类文件**（view class file）。
 
 ### 视图结构文件（viewTpl file）
 
-在`src/viewTpls/pages/`路径下编写 html 结构页面
+在 `src/viewTpls/pages/` 路径下编写 html 结构页面。
 
-> *注意：*视图结构文件的名称必须采用中划线命名法，采用 html 后缀（小程序中也需要采用 html 后缀）。页面需要以 `-page` 结尾，但是组件则 **不** 需要以 `-component` 结尾。
+> *注意：*视图结构文件的名称必须采用中划线命名法，使用 html 后缀（小程序中也同样使用 html 后缀）。页面需要以 `-page` 结尾，而组件则**不**需要以 `-component` 结尾。
 
 ```html
 <section id="book-page">
@@ -116,34 +116,34 @@ tags:
 
 出现位置如下：
 
-- 任意一般标签和逻辑节点的内容部分，如: `<view>{{a}}</view>`
+- 任意一般标签和逻辑节点的内容部分，如 `<view>{{a}}</view>`；
 
-- 任意一般标签（不包含逻辑节点）的非虚拟属性部分：如: `<image class="icon {{iconClass}}"src="{{host}}/a.png"></image>`
+- 任意一般标签（不包含逻辑节点）的非虚拟属性部分，如 `<image class="icon {{iconClass}}"src="{{host}}/a.png"></image>`。
 
-**注意：**1、不可出现在逻辑节点的属性中。2、不可出现在一般标签的虚拟属性中
+**注意：**1. 不可出现在逻辑节点的属性中；2. 不可出现在一般标签的虚拟属性中。
 
-##### 支持语法形式如下
+##### 支持的语法形式
 
-- 字符串输出: `{{name}}` 或者 `{{user.name}}`。
+- 字符串输出：`{{name}}` 或者 `{{user.name}}`。
 
   - 如果为多级路径，前置路径为空时不会报错。
 
-  - 目前**不**支持数组下标，比如`{{list[1].name}}`是不支持的
+  - 目前**不**支持数组下标，比如 `{{list[1].name}}` 是不支持的。
 
-- 或操作： `{{a||'a not exists'}}`
+- 或操作：`{{a||'a not exists'}}`。
 
-- 三元表达式： `{{a == 'yes' ? 'yes':'no'}}` 或者 `{{a ? a:'a not exists'}}`
+- 三元表达式：`{{a == 'yes' ? 'yes':'no'}}` 或者 `{{a ? a:'a not exists'}}`。
 
-- **注意：**目前在数据点中，值支持变量引用或者字符串，因此写数字或布尔值都会导致错误。比如可以写`{{a == 'a'?'yes'}}`，但是不能写`{{a == 1?'yes'}}` 或者 `a=='a'?true` 请注意
+- **注意：**目前在数据绑定点中，只支持变量引用或字符串，因此写数字或布尔值都会导致错误。比如可以写 `{{a == 'a'?'yes'}}`，但是不能写 `{{a == 1?'yes'}}` 或者 `a=='a'?true`。
 
 #### 逻辑节点
 
-与普通节点相同，但是首字母要大写
+与普通节点相同，但首字母要大写。
 
-- 逻辑节点可以是双标签也可以是单标签，但标签必须显示闭合
-- 逻辑节点是一个独立的逻辑体，都有自己与许的属性，除此之外其他属性皆不允许
-- 可能含有必填属性
-- **逻辑节点中所有属性中皆不可包含 DataPoint 的双花括号，但有些属性可能会共用 DataPoint 的解析规则（If 的 cond 属性）**
+- 逻辑节点可以是双标签也可以是单标签，但标签必须显式闭合；
+- 逻辑节点是一个独立的逻辑体，都有自己允许的属性，除此之外其他属性皆不允许；
+- 可能含有必填属性；
+- **逻辑节点中所有属性皆不可包含 DataPoint 的双花括号，但有些属性可能会共用 DataPoint 的解析规则（如 If 的 cond 属性）。**
 
 ##### `<If></If>, <Elif/> 和 <Else/>`
 
@@ -162,9 +162,8 @@ tags:
 
 ##### `<For></For>`
 
-- 通过 `list` 属性绑定循环列表 （必须指定此属性）。
-- 通过 `item` 属性拿到每次循环的值 (必须指定此属性)。
-
+- 通过 `list` 属性绑定循环列表（必须指定此属性）；
+- 通过 `item` 属性拿到每次循环的值（必须指定此属性）；
 - 通过 `index` 属性拿到每次循环的索引。
 
 ```html
@@ -282,9 +281,9 @@ export class BookPage extends BookPageV<BookPage> {
 ```
 
 > ```
-> @bind` 和 `@catch` 的区别是 `@catch` 会阻止事件冒泡。在小程序中会编译成内建的catch监听，web上会自动调用`stopPropagation
+> `@bind` 和 `@catch` 的区别是 `@catch` 会阻止事件冒泡。在小程序中会编译成内建的 catch 监听，web 上会自动调用 `stopPropagation`。
 >
-> eventName可以填写任意的合法事件，其中一些事件会进行隐式转换，提提升兼容性。 目前会转换的事件有:
+> eventName 可以填写任意的合法事件，其中一些事件会进行隐式转换，以提升兼容性。目前会转换的事件有：
 > :click 事件在小程序中会被转换成 :tap
 > ```
 
@@ -306,7 +305,7 @@ export class BookPage extends BookPageV<BookPage> {
 
 ##### 元素引用 @ref
 
-**注意**：在小程序中不可使用 `@ref`
+**注意：**在小程序中不可使用 `@ref`。
 
 ```html
 <!-- 视图结构文件 -->
@@ -349,7 +348,7 @@ class SomeComponent extends SomeComponentV<SomeComponent> {
 
 #### 组件实现文件
 
-> **组件实现文件是一个组件逻辑部分的主干，所有组件相关的控制代码都在这里实现。组件实现文件会暴露一个主实现类，他继承自组件抽象文件(V 文件)的主类**
+> **组件实现文件是组件逻辑部分的主干，所有组件相关的控制代码都在这里实现。组件实现文件会暴露一个主实现类，它继承自组件抽象文件（V 文件）的主类。**
 
 ```html
 <!-- src/viewTpls/components/example-item.html -->
@@ -395,7 +394,7 @@ export class HomePage extends HomePageV<HomePage> {
 
 ##### eventsType
 
-用来定义组件产生的事件类型,常用于子向父传参
+用来定义组件产生的事件类型，常用于子向父传参。
 
 ```html
 <!-- 视图结构 -->
@@ -462,7 +461,7 @@ export class HomePage extends HomePageV<HomePage> {
 
 #### 页面实现文件
 
-> 是一个页面逻辑部分的主干，所有页面相关的控制代码都在这里实现。页面实现文件会暴露一个实现类，继承自页面抽象文件（V 文件）的主类。
+> 页面实现文件是页面逻辑部分的主干，所有页面相关的控制代码都在这里实现。页面实现文件会暴露一个实现类，它继承自页面抽象文件（V 文件）的主类。
 
 **步骤：**
 
@@ -473,9 +472,9 @@ export class HomePage extends HomePageV<HomePage> {
   <section>Hello,World</section>
   ```
 
-- 编写视图实现文件，用来继承自内部自动生成的 V 文件主类
+- 编写视图实现文件，继承内部自动生成的 V 文件主类
 
-  创建完视图文件，并且编译好 V 文件后，在控制台输入一下命令
+  创建完视图文件，并且编译好 V 文件后，在控制台输入以下命令
 
   ```bash
   winged impl
@@ -519,20 +518,20 @@ export class HomePage extends HomePageV<HomePage> {
 
 ```
 
-- 第一个参数接受是事件对象 类型为 MouseEvent, 这是 TS 内部支持的.
-- 第二个参数接受的是 eventData ,也就是 `@bind:click="handleClick({index})"` 传递的 list 遍历的 index ,他的类型 存储在 V 文件中 `public E!: {handleClick: { index: number }}` 所以需要 通过`this['E']['handleClick']` 的方式来获取。
+- 第一个参数接收的是事件对象，类型为 `MouseEvent`，这是 TS 内部支持的。
+- 第二个参数接收的是 eventData，也就是 `@bind:click="handleClick({index})"` 传递的 list 遍历出来的 index，其类型存储在 V 文件中（`public E!: {handleClick: { index: number }}`），因此需要通过 `this['E']['handleClick']` 的方式来获取。
 
 ##### page 生命周期
 
-- onLoad(params: PageParams)整个生命周期内只会触发一次
-- onShow()整个生命周期内只会触发一次
-- onReady()整个生命周期内只会触发一次
+- `onLoad(params: PageParams)`：整个生命周期内只会触发一次；
+- `onShow()`：整个生命周期内只会触发一次；
+- `onReady()`：整个生命周期内只会触发一次。
 
-执行顺序 : onLoad()=> onShow() => onReady()
+执行顺序：`onLoad()` => `onShow()` => `onReady()`。
 
 ### 父子组件通信
 
-> Winged 中，**数据由父向子传递，事件由子向父传递**
+> Winged 中，**数据由父向子传递，事件由子向父传递**。
 
 ```html
 <!-- User 页面 (src/viewTpls/pages/user-page.html) -->
@@ -552,16 +551,16 @@ export class HomePage extends HomePageV<HomePage> {
 </div>
 ```
 
-User 页面中通过[组件别名](https://www.yuque.com/n_tech/winged/logical-node#oix7ft)引用了 UserInfo 组件，并写有 `user={{user}}` 和 `:click="handleUserClick({user, index})"` ，其中：
+User 页面中通过[组件别名](https://www.yuque.com/n_tech/winged/logical-node#oix7ft)引用了 UserInfo 组件，并写有 `user={{user}}` 和 `:click="handleUserClick({user, index})"`，其中：
 
-- `user={{user}}` 是一个 **属性(property)传递**。一个组件可以接收的属性需要被定义在视图实现类的 `propsType` 属性中
-- `:click="handleUserClick({user, index})"` 是一个 **事件(event)响应**一个组件可以产生的事件种类需要被定义在视图实现类的 `eventsType` 属性中
+- `user={{user}}` 是**属性（property）传递**，一个组件可以接收的属性需要被定义在视图实现类的 `propsType` 属性中；
+- `:click="handleUserClick({user, index})"` 是**事件（event）响应**，一个组件可以产生的事件种类需要被定义在视图实现类的 `eventsType` 属性中。
 
-**注意：**目前组件属性声明仅支持 TypeScript 类型语法（基础类型，简单的 interface 和 type），如果使用了泛型或者函数类型，编译将会报错
+**注意：**目前组件属性声明仅支持 TypeScript 类型语法（基础类型、简单的 interface 和 type），如果使用了泛型或者函数类型，编译将会报错。
 
-### @vWatch 和@vComputed 装饰器
+### @vWatch 和 @vComputed 装饰器
 
-**注意：**由于 ts 的限制，被@vWatch/@vComputed 监听的属性须是 public 属性
+**注意：**由于 ts 的限制，被 `@vWatch` / `@vComputed` 监听的属性须是 public 属性。
 
 ```typescript
 // 0.7.0 以前，可以写
@@ -588,7 +587,7 @@ class SomeView extends SomeViewV<SomeView> {
 
 #### @vWatch
 
-@vWatch 装饰器可以用于创建一个视图数据（state）监听器，在视图数据变化时此监听器将被调用
+`@vWatch` 装饰器可以用于创建一个视图数据（state）监听器，在视图数据变化时该监听器将被调用。
 
 ```typescript
 import { vWatched } from 'winged'
@@ -658,20 +657,20 @@ export class TestPage extends TestPageV<TestPage> {
 
 ### 陷阱和 Tips
 
-- 不要忽略 cli 中的错误提示和警告
-- 不要在 view 中使用非纯数据对象
-- 如果要使用 for...in 循环，一定要进行`hasOwnProperty`检查（推荐使用`for..of` + `Object.keys`）
-- 使用正确的方式来操作数组数据，遵循以下规则
+- 不要忽略 CLI 中的错误提示和警告；
+- 不要在 view 中使用非纯数据对象；
+- 如果要使用 `for...in` 循环，一定要进行 `hasOwnProperty` 检查（推荐使用 `for...of` + `Object.keys`）；
+- 使用正确的方式来操作数组数据，遵循以下规则：
 
-  - 增建数组成员务必使用 Array API
-  - 保证每个数组成员时纯数据，且实现同一个 interface
-  - 不要直接对着之前没有的值下标赋值
-  - 不要在任何时候给数字成员赋值 null
-  - 不要修改数组的 length 属性
+  - 新增数组成员务必使用 Array API；
+  - 保证每个数组成员是纯数据，且实现同一个 interface；
+  - 不要直接给之前不存在的下标赋值；
+  - 不要在任何时候给数组成员赋值 null；
+  - 不要修改数组的 length 属性。
 
-- 合理的设计组件的 propsType，不支持类型有
+- 合理设计组件的 propsType，不支持的类型有：
 
-  - Class 类型
-  - Function 或者函数字面量
+  - Class 类型；
+  - Function 或者函数字面量。
 
-- HTML 里不能使用`===`
+- HTML 里不能使用 `===`。

@@ -10,37 +10,37 @@ tags:
 
 ## 定义
 
-- 是 JavaScript 的一个超集，提供最新的和不断发展的 JavaScript 特性。
-- 解决大型项目的代码复杂性
+- 是 JavaScript 的一个超集，提供最新的、不断发展的 JavaScript 特性。
+- 能够解决大型项目中的代码复杂性问题。
 
 <!--more-->
 
-#### 与 JavaScript 区别
+### 与 JavaScript 区别
 
-| typeScript                           | javaScript                   |
+| TypeScript                           | JavaScript                   |
 | ------------------------------------ | :--------------------------- |
 | 强类型（支持静态或动态类型）         | 弱类型（没有静态类型选项）   |
 | 在编译期间发现并纠正错误（静态语言） | 在运行时发现错误（动态语言） |
-| 最终转换成 javascript 在浏览器运行   | 在浏览器里直接运行           |
-| 增强代码的可读性与可维护性           | 可读性和可维护性较 ts 差     |
+| 最终编译为 JavaScript 后在浏览器运行 | 在浏览器中直接运行           |
+| 增强代码的可读性与可维护性           | 可读性和可维护性较 TS 差     |
 
-#### 工作流程
+### 工作流程
 
 ![image-20211019160851404](../assets/img/ts-typical-workflows.jpg)
 
-#### 安装
+### 安装
 
 ```typescript
 npm install -g typescript
 ```
 
-#### 初始化
+### 初始化
 
 ```typescript
 tsc --init
 ```
 
-#### 编译 ts 文件
+### 编译 ts 文件
 
 ```typescript
 tsc xxx.ts
@@ -48,19 +48,21 @@ tsc xxx.ts
 
 ## 数据类型
 
-#### 枚举
+### 枚举
 
-1、 数字枚举
+1、数字枚举
+
 ~~~typescript
 enum Response {
-No, // No 值为 0
-Yes, // Yes 值为 1，默认成员值从 0 开始递增，可以指定第一个成员值
+  No, // No 值为 0
+  Yes, // Yes 值为 1，默认成员值从 0 开始递增，可以指定第一个成员值
 }
 function respond(recipient: string, message: Response): void {
-// ...
+  // ...
 }
 respond("Princess Caroline", Response.Yes)
 ~~~
+
 2、字符串枚举
 
 ```typescript
@@ -72,9 +74,9 @@ enum Direction {
 }
 ```
 
-3、 常量枚举
+3、常量枚举
 
-使用`const`关键字修饰的枚举，会使用内联语法，不会为枚举类型生成任何 JavaScript
+使用 `const` 关键字修饰的枚举会使用内联语法，不会为枚举类型生成任何 JavaScript。
 
 ```typescript
 const enum Direction {
@@ -100,7 +102,7 @@ enum BooleanLikeHeterogeneousEnum {
 }
 ```
 
-#### Unknown 类型
+### Unknown 类型
 
 ```typescript
 let value: unknown
@@ -117,20 +119,20 @@ value = new TypeError() // OK
 value = Symbol('type') // OK
 ```
 
-**注意：**`unknown` 类型只能被赋值给 `any` 类型和 `unknown` 类型本身
+**注意：**`unknown` 类型只能被赋值给 `any` 类型和 `unknown` 类型本身。
 
-#### Tuple 类型
+### Tuple 类型
 
-单个变量中存储不同类型的值，工作方式类似数组
+元组用于在单个变量中存储不同类型的值，其工作方式类似于数组。
 
 ```typescript
 let tupleType: [string, boolean]
 tupleType = ['semlinker', true]
 ```
 
-#### Void 类型
+### Void 类型
 
-表示没有任何类型，当一个函数没有返回值时，通常会见到其返回值类型为 void
+`void` 表示没有任何类型。当一个函数没有返回值时，其返回值类型通常为 `void`。
 
 ```typescript
 // 声明函数返回值为void
@@ -139,9 +141,9 @@ function warnUser(): void {
 }
 ```
 
-#### Never 类型
+### Never 类型
 
-表示那些永远不存在的值的类型，如那些总是会抛出异常或根本就不会有返回值的函数表达式
+`never` 表示那些永远不存在的值的类型，例如总是抛出异常、或根本不会有返回值的函数表达式。
 
 ```typescript
 // 返回never的函数必须存在无法达到的终点
@@ -156,7 +158,7 @@ function infiniteLoop(): never {
 
 ## 断言
 
-#### 类型断言
+### 类型断言
 
 - **“尖括号”语法**
 
@@ -172,7 +174,7 @@ function infiniteLoop(): never {
   let strLength: number = (someValue as string).length
   ```
 
-#### 非空断言
+### 非空断言
 
 - **忽略 undefined 和 null 类型**
 
@@ -208,9 +210,9 @@ function infiniteLoop(): never {
 
 ## 类型守卫
 
-类型守卫就是缩小类型范围
+类型守卫就是缩小类型范围的机制。
 
-#### in 关键字
+### in 关键字
 
 ```typescript
 class Person {
@@ -235,7 +237,7 @@ function getSometing(arg: Person | Animal) {
 }
 ```
 
-#### instanceof 关键字
+### instanceof 关键字
 
 ```typescript
 class Person {
@@ -262,7 +264,7 @@ function getSometing(arg: Person | Animal) {
 }
 ```
 
-#### typeof 关键字
+### typeof 关键字
 
 ```typescript
 function padLeft(value: string, padding: string | number) {
@@ -278,9 +280,9 @@ function padLeft(value: string, padding: string | number) {
 
 ## 联合类型与类型别名
 
-#### 联合类型
+### 联合类型
 
-属性为多种数据类型之一，如字符串或数字，使用｜作为标记
+联合类型表示属性可以是多种数据类型之一，如字符串或数字，使用 `|` 作为标记。
 
 ```typescript
 function formatCommandline(command: string[] | string) {
@@ -293,9 +295,9 @@ function formatCommandline(command: string[] | string) {
 }
 ```
 
-#### 类型别名
+### 类型别名
 
-给一个类型起个新名字，类型别名和接口很像，但可以作为原始值、联合类型、元组及其他手写的类型
+类型别名用于给一个类型起一个新名字。它与接口很相似，但还可以表示原始值、联合类型、元组以及其他手写的类型。
 
 ```typescript
 type some = boolean | string
@@ -305,7 +307,7 @@ const c: some = 'hello' // ok
 const d: some = 123 // 不能将类型“123”分配给类型“some”
 ```
 
-类型别名可以是泛型:
+类型别名也可以是泛型：
 
 ```typescript
 type Tree<T> = {
@@ -317,16 +319,16 @@ type Tree<T> = {
 
 **区别于 interface：**
 
-- interface 只能用于定义对象数据类型
-- type 的声明方式除了对象外可以定义为交叉、联合、原始类型等，类型声明的方式适用范围更广泛
-- interface 方式可以实现接口的 extends 和 implements
-- interface 可以实现接口合并声明
+- `interface` 只能用于定义对象数据类型
+- `type` 除了对象外，还可以定义交叉类型、联合类型、原始类型等，类型声明的方式适用范围更广
+- `interface` 方式可以实现接口的 `extends` 和 `implements`
+- `interface` 可以实现接口的合并声明
 
 ## 交叉类型
 
-将多个类型合并为一个类型，包含了所需的所用类型，通过`&`运算符叠加类型
+交叉类型将多个类型合并为一个类型，新类型包含了所有类型所需的特性，通过 `&` 运算符叠加类型。
 
-#### 同名基础类型属性的合并
+### 同名基础类型属性的合并
 
 ```typescript
 interface X {
@@ -346,9 +348,9 @@ let p: XY
 let q: YX
 ```
 
-混入后成员 c 的类型为 `string & number`，即成员 c 的类型既可以是 `string` 类型又可以是 `number` 类型。很明显这种类型是不存在的，所以混入后成员 c 的类型为 `never`
+混入后成员 c 的类型为 `string & number`，即成员 c 的类型既可以是 `string`，又可以是 `number`。但显然这种类型并不存在，因此混入后成员 c 的类型为 `never`。
 
-#### 同名非基础类型属性的合并
+### 同名非基础类型属性的合并
 
 ```typescript
 interface D {
@@ -388,11 +390,11 @@ console.log('abc:', abc)
 
 ![image-20211019153648826](/Users/mlamp/Library/Application Support/typora-user-images/image-20211019153648826.png)
 
-在混入多个类型时，存在相同成员，且成员类型为非基本数据类型，是可以成功合并的
+当混入多个类型时，若存在同名成员，且成员类型为非基本数据类型，则可以成功合并。
 
 ## 函数
 
-#### 可选参数、默认参数、剩余参数
+### 可选参数、默认参数、剩余参数
 
 ```typescript
 // 可选参数
@@ -415,11 +417,11 @@ const result = (...rest: number[]) => {
 }
 ```
 
-**注意：**如果有多个参数，可选参数是要放在普通参数的后面，剩余参数必须写在最后面，否则编译不通过报错,
+**注意：**如果有多个参数，可选参数必须放在普通参数之后，剩余参数必须写在最后，否则编译不通过。
 
-#### 函数重载
+### 函数重载
 
-使用相同名称和不同参数数量或类型创建多个方法的一种能力
+函数重载是指在相同名称下，通过不同的参数数量或参数类型创建多个方法的能力。
 
 ```typescript
 function add(a: number, b: number): number
@@ -437,7 +439,7 @@ function add(a: Combinable, b: Combinable) {
 
 ## 泛型
 
-允许同一个函数接受不同类型参数的一种模板，保留参数类型，创建可复用的组件。
+泛型是一种允许同一个函数接受不同类型参数的模板，它能够保留参数类型，从而创建可复用的组件。
 
 ```typescript
 function returnItem<T>(para: T): T {
@@ -445,7 +447,7 @@ function returnItem<T>(para: T): T {
 }
 ```
 
-#### 多个类型参数
+### 多个类型参数
 
 ```typescript
 function swap<T, U>(tuple: [T, U]): [U, T] {
@@ -455,7 +457,7 @@ function swap<T, U>(tuple: [T, U]): [U, T] {
 swap([7, 'seven']) // ['seven', 7]
 ```
 
-#### 泛型变量
+### 泛型变量
 
 ```typescript
 function getArrayLength<T>(arg: Array<T>) {
@@ -464,7 +466,7 @@ function getArrayLength<T>(arg: Array<T>) {
 }
 ```
 
-#### 泛型接口
+### 泛型接口
 
 ```typescript
 interface ReturnItemFn<T> {
@@ -474,7 +476,7 @@ interface ReturnItemFn<T> {
 const returnItem: ReturnItemFn<number> = (para) => para
 ```
 
-#### 泛型约束
+### 泛型约束
 
 ```typescript
 type Params = number | string
@@ -497,7 +499,7 @@ const stack2 = new Stack<boolean>()
 
 ![image-20211025122906722](/Users/mlamp/Library/Application Support/typora-user-images/image-20211025122906722.png)
 
-#### 泛型类型与索引类型
+### 泛型类型与索引类型
 
 ```typescript
 function getValue<T extends object, U extends keyof T>(obj: T, key: U) {
@@ -505,7 +507,7 @@ function getValue<T extends object, U extends keyof T>(obj: T, key: U) {
 }
 ```
 
-#### 多重类型进行泛型约束
+### 多重类型进行泛型约束
 
 ```typescript
 interface FirstInterface {
@@ -526,9 +528,9 @@ class Demo<T extends FirstInterface & SecondInterface> {
 }
 ```
 
-#### 泛型工具类
+### 泛型工具类
 
-- `typeof`操作符可以用来获取一个变量声明或对象类型
+- `typeof` 操作符可以用来获取一个变量声明或对象的类型
 
   ```typescript
   interface Person {
@@ -546,7 +548,7 @@ class Demo<T extends FirstInterface & SecondInterface> {
   type Func = typeof toArray // -> (x: number) => number[]
   ```
 
-- `keyof`可以获取某种类型的所有键，返回类型是联合类型
+- `keyof` 可以获取某种类型的所有键，返回类型是联合类型
 
   ```typescript
   interface Person {
@@ -557,7 +559,7 @@ class Demo<T extends FirstInterface & SecondInterface> {
   type K1 = keyof Person // "name" | "age"
   ```
 
-- `in`用来遍历枚举类型
+- `in` 用来遍历枚举类型
 
   ```typescript
   type Keys = 'a' | 'b' | 'c'
@@ -566,19 +568,19 @@ class Demo<T extends FirstInterface & SecondInterface> {
   } // -> {a: any, b: any, c: any}
   ```
 
-- `Partial<T>`将某个类型里的属性全部变为可选项`?`
+- `Partial<T>` 将某个类型里的属性全部变为可选项 `?`
 
   ```typescript
   type Partial<T> = { [P in keyof T]?: T[P] }
   ```
 
-- `Exclude<T, U>`从 T 中排出可分配给 U 的元素
+- `Exclude<T, U>` 从 T 中排除可分配给 U 的元素
 
   ```typescript
   type Exclude<T, U> = T extends U ? never : T
   ```
 
-- `Omit<T, K>`忽略 T 中的某些属性
+- `Omit<T, K>` 忽略 T 中的某些属性
 
   ```typescript
   type Omit<T, K> = Pick<T, Exclude<keyof T, K>>
@@ -588,7 +590,7 @@ class Demo<T extends FirstInterface & SecondInterface> {
 
 ## 类
 
-- 抽象类：做为其它派生类的基类使用,它们一般不会直接被实例化,不同于接口,抽象类可以包含成员的实现细节
+- 抽象类：作为其他派生类的基类使用，一般不会被直接实例化；与接口不同，抽象类可以包含成员的实现细节。
 
   ```typescript
   abstract class Animal {
@@ -599,8 +601,8 @@ class Demo<T extends FirstInterface & SecondInterface> {
   }
   ```
 
-- 访问限定符，`public`、`private`、`protected`
+- 访问限定符：`public`、`private`、`protected`
 
-  > - 在 ts 类中，成员默认为 public，被此限定符修饰的成员可以被外部访问
-  > - 成员被 private 修饰后，该成员只能在该类在内部访问
-  > - 成员被 protected 修饰后，只可以在该类及该类的子类访问
+  > - 在 TypeScript 类中，成员默认为 `public`，被此限定符修饰的成员可以被外部访问
+  > - 成员被 `private` 修饰后，该成员只能在该类内部访问
+  > - 成员被 `protected` 修饰后，只可以在该类及其子类中访问
