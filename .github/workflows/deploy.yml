@@ -43,14 +43,16 @@ jobs:
         # --frozen-lockfile 保证 CI 安装结果可复现，锁文件不同步时会直接失败。
         run: yarn install --frozen-lockfile
 
-      - name: Setup SSH for deployment
+      - name: Configure deploy auth
         env:
-          HEXO_DEPLOY_PRI: ${{ secrets.HEXO_DEPLOY_PRI }}
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
         run: |
-          mkdir -p ~/.ssh
-          echo "$HEXO_DEPLOY_PRI" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan github.com >> ~/.ssh/known_hosts
+          if [ -z "$DEPLOY_TOKEN" ]; then
+            echo "::error::未配置 DEPLOY_TOKEN：请在 Settings -> Secrets and variables -> Actions 中添加一个对 web-zlinc/web-zlinc.github.io 有 Contents 写权限的 PAT"
+            exit 1
+          fi
+          # 把 SSH 远程地址透明重写为 HTTPS + PAT，不再依赖 SSH 部署密钥
+          git config --global url."https://x-access-token:${DEPLOY_TOKEN}@github.com/".insteadOf "git@github.com:"
           git config --global user.name "${GIT_USER}"
           git config --global user.email "${GIT_EMAIL}"
 
