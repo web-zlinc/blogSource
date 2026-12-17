@@ -1,7 +1,7 @@
 ---
 layout: post
 title: 从大模型到 Agent Skill：一条链路看懂 AI 应用开发的核心概念
-date: 2026-12-15 10:04:05
+date: 2025-01-22 10:04:05
 comments: true
 tags:
   - 大模型
